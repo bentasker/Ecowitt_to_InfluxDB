@@ -39,12 +39,19 @@ SPEED_KPH = (os.getenv("SPEED_KPH", "yes") == "yes")
 
 
 # Should we pass onward to Met Office WOW?
-MET_OFFICE_WOW_ENABLED = (os.getenv("MET_OFFICE_WOW_ENABLED", "yes") == "yes")
+MET_OFFICE_WOW_ENABLED = (os.getenv("MET_OFFICE_WOW_ENABLED", "no") == "yes")
 MET_OFFICE_SITE_ID = os.getenv("MET_OFFICE_SITE_ID", False)
 MET_OFFICE_SITE_PIN = os.getenv("MET_OFFICE_SITE_PIN", False)
 MET_OFFICE_SOFTWARE_IDENT = os.getenv("MET_OFFICE_SOFTWARE_IDENT", "github.com/bentasker/Ecowitt_to_InfluxDB")
 MET_OFFICE_UPDATE_INTERVAL = int(os.getenv("MET_OFFICE_UPDATE_INTERVAL", 5))
 MET_OFFICE_URL = os.getenv("MET_OFFICE_URL", "https://wow.metoffice.gov.uk/automaticreading")
+
+# Configuration for Windy.com
+WINDY_SUBMIT_ENABLED = (os.getenv("WINDY_SUBMIT_ENABLED", "no") == "yes")
+WINDY_SITE_ID = os.getenv("WINDY_SITE_ID", False)
+WINDY_AUTH_TOKEN = os.getenv("WINDY_AUTH_TOKEN", False)
+WINDY_URL = os.getenv("WINDY_URL", "https://stations.windy.com/api/v2/observation/update")
+WINDY_UPDATE_INTERVAL = int(os.getenv("WINDY_UPDATE_INTERVAL", 5))
 
 
 @app.route('/')
@@ -138,8 +145,44 @@ def receiveEcoWitt():
         
     # Pass on to optionally push out to the Met's service
     write_wow_data(data, fieldset)
+    write_windy_data(data, fieldset)
     return ''
 
+def build_windy_params(pd, fieldset):
+    ''' Build the query params used to submit to windy.com
+    '''
+    direct_translations = [
+        'dateutc',
+        'windspeedmph',
+        'windgustmph',
+        'winddir',
+        'humidity',
+        'uv',
+        'solarradiation',
+        'hourlyrainin',
+        'tempf'
+        
+        ]
+    
+    params = {
+        'softwaretype' : MET_OFFICE_SOFTWARE_IDENT,
+        'id' : WINDY_SITE_ID
+        }
+    
+    # Pressure needs converting
+    if "baromrelin" in pd:
+        params['baromin'] = pd['baromrelin']
+    
+    if "type" in pd:
+        params['stationtype'] = pd['type']
+    
+    # Copy direct fields over
+    for field in direct_translations:
+        if field in pd:
+            params[field] = pd[field]
+    
+    return params    
+    
 
 def build_wow_params(pd, fieldset):
     ''' Build the params that'll be sent onto the Met Office - these will be turned into a QS later
@@ -170,6 +213,29 @@ def build_wow_params(pd, fieldset):
             params[field] = pd[field]
     
     return params
+
+def write_windy_data(pd, fieldset):
+    ''' If writing into the MET Office's WOW is enabled, build the request
+    '''
+    
+    if not WINDY_SUBMIT_ENABLED:
+        return
+    
+    if (not int(datetime.utcnow().strftime('%M')) % WINDY_UPDATE_INTERVAL):
+        # Skip this iteration
+        return
+    
+    # Otherwise, build the query string
+    params = build_windy_params(pd, fieldset)
+    headers = {
+        "Authorization": f"Bearer {WINDY_AUTH_TOKEN}"
+        }
+    
+    try:
+        r = requests.get(WINDY_URL, params=params, headers=headers)
+        print("Windy says {}".format(r.status_code))
+    except:
+        print("Warn: failed to submit to Windy")
 
 def write_wow_data(pd, fieldset):
     ''' If writing into the MET Office's WOW is enabled, build the request
@@ -229,6 +295,10 @@ def convertFtoC(f):
 if __name__ == "__main__":
     if MET_OFFICE_WOW_ENABLED and (not MET_OFFICE_SITE_ID or not MET_OFFICE_SITE_PIN):
         print("ERROR: You've enabled WOW integration by not provided MET_OFFICE_SITE_ID or MET_OFFICE_SITE_PIN")
+        sys.exit(1)
+        
+    if WINDY_SUBMIT_ENABLED and (not WINDY_SITE_ID or not WINDY_AUTH_TOKEN):
+        print("ERROR: You've enabled Windy integration but not provided WINDY_SITE_ID or WINDY_AUTH_TOKEN")
         sys.exit(1)
         
     app.run(host="0.0.0.0", port=8090, debug=DEBUG)
