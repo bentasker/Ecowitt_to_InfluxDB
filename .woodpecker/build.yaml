@@ -1,0 +1,19 @@
+when:
+  - event: tag
+
+# Push image to GHCR
+steps:
+- name: publish
+  image: woodpeckerci/plugin-docker-buildx
+  when:
+    - event: tag
+  settings:
+    repo: bentasker12/ecowitt_listener
+    platforms: linux/amd64,linux/arm64/v8
+    tags: ['${CI_COMMIT_SHA:0:8}', latest]
+    auto_tag: true
+    username:
+      from_secret: docker_username
+    password:
+      from_secret: docker_password
+
