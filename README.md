@@ -1,6 +1,6 @@
 # Ecowitt Listener
 
-Small docker image to receive writes from weather stations using Ecowitt protocol and write the data into an upstream InfluxDB instance (OSS, Enterprise or Cloud).
+Small docker image to receive writes from weather stations using Ecowitt protocol and write the data into an upstream InfluxDB instance (OSS, Enterprise or Cloud) along with various third party weather observation platforms.
 
 ----
 
@@ -104,12 +104,11 @@ Fields can be converted to tags by including their name in the environment varia
 
 ### Met Office Integration
 
-The UK Met office has shutdown WOW, however you can [use The Belgian Met Office's platform instead](https://www.bentasker.co.uk/posts/blog/general/moving-weather-readings-to-belgiums-wow-be.html).
+The UK Met office has shutdown WOW, so the script now [uses The Belgian Met Office's platform instead](https://www.bentasker.co.uk/posts/blog/general/moving-weather-readings-to-belgiums-wow-be.html). You'll need to register on that platform.
 
 If you wish to use this, you need to set the following environment variables
 
     -e MET_OFFICE_WOW_ENABLED="yes" \
-    -e MET_OFFICE_URL=https://wow.meteo.be/api/v2/send \
     -e MET_OFFICE_SITE_ID="" \ # Set this to the supplied site id
     -e MET_OFFICE_SITE_PIN=""
 
@@ -153,7 +152,6 @@ services:
                 - MET_OFFICE_WOW_ENABLED=yes
                 - MET_OFFICE_SITE_ID=<my site id>
                 - MET_OFFICE_SITE_PIN=<my site pin>
-                - MET_OFFICE_URL=https://wow.meteo.be/api/v2/send
                 - MET_OFFICE_UPDATE_INTERVAL=1
                 - WINDY_SUBMIT_ENABLED=yes
                 - WINDY_SITE_ID=<my site id>

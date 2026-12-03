@@ -44,7 +44,7 @@ MET_OFFICE_SITE_ID = os.getenv("MET_OFFICE_SITE_ID", False)
 MET_OFFICE_SITE_PIN = os.getenv("MET_OFFICE_SITE_PIN", False)
 MET_OFFICE_SOFTWARE_IDENT = os.getenv("MET_OFFICE_SOFTWARE_IDENT", "github.com/bentasker/Ecowitt_to_InfluxDB")
 MET_OFFICE_UPDATE_INTERVAL = int(os.getenv("MET_OFFICE_UPDATE_INTERVAL", 5))
-MET_OFFICE_URL = os.getenv("MET_OFFICE_URL", "https://wow.metoffice.gov.uk/automaticreading")
+MET_OFFICE_URL = os.getenv("MET_OFFICE_URL", "https://wow.meteo.be/api/v2/send")
 
 # Configuration for Windy.com
 WINDY_SUBMIT_ENABLED = (os.getenv("WINDY_SUBMIT_ENABLED", "no") == "yes")
