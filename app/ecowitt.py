@@ -53,6 +53,13 @@ WINDY_AUTH_TOKEN = os.getenv("WINDY_AUTH_TOKEN", False)
 WINDY_URL = os.getenv("WINDY_URL", "https://stations.windy.com/api/v2/observation/update")
 WINDY_UPDATE_INTERVAL = int(os.getenv("WINDY_UPDATE_INTERVAL", 5))
 
+# Configuration for Windy.com
+WUND_SUBMIT_ENABLED = (os.getenv("WUND_SUBMIT_ENABLED", "no") == "yes")
+WUND_SITE_ID = os.getenv("WUND_SITE_ID", False)
+WUND_SITE_KEY = os.getenv("WUND_SITE_KEY", False)
+WUND_URL = os.getenv("WUND_URL", "https://weatherstation.wunderground.com/weatherstation/updateweatherstation.php")
+WUND_UPDATE_INTERVAL = int(os.getenv("WUND_UPDATE_INTERVAL", 2))
+
 
 @app.route('/')
 def version():
@@ -143,12 +150,14 @@ def receiveEcoWitt():
     if DEBUG:
         print(pt)
         
-    # Pass on to optionally push out to the Met's service
+    # Pass on to optionally push out to the various weather services
     write_wow_data(data, fieldset)
     write_windy_data(data, fieldset)
+    write_wund_data(data, fieldset)
+    
     return ''
 
-def build_windy_params(pd, fieldset):
+def build_wund_proto_params(pd, fieldset):
     ''' Build the query params used to submit to windy.com
     '''
     direct_translations = [
@@ -161,12 +170,10 @@ def build_windy_params(pd, fieldset):
         'solarradiation',
         'hourlyrainin',
         'tempf'
-        
         ]
     
     params = {
         'softwaretype' : MET_OFFICE_SOFTWARE_IDENT,
-        'id' : WINDY_SITE_ID
         }
     
     # Pressure needs converting
@@ -175,6 +182,14 @@ def build_windy_params(pd, fieldset):
     
     if "type" in pd:
         params['stationtype'] = pd['type']
+    
+    # Windy won't use these as it uses the versions we're
+    # copying from, but weather underground does
+    if "uv" in pd:
+        params["UV"] = pd["uv"]
+    
+    if "hourlyrainin" in pd:
+        params["rainin"] = pd["hourlyrainin"]
     
     # Copy direct fields over
     for field in direct_translations:
@@ -226,7 +241,8 @@ def write_windy_data(pd, fieldset):
         return
     
     # Otherwise, build the query string
-    params = build_windy_params(pd, fieldset)
+    params = build_wund_proto_params(pd, fieldset)
+    params['id'] = WINDY_SITE_ID
     headers = {
         "Authorization": f"Bearer {WINDY_AUTH_TOKEN}"
         }
@@ -258,7 +274,31 @@ def write_wow_data(pd, fieldset):
     except:
         print("Warn: failed to submit to Met office")
     
+def write_wund_data(pd, fieldset):
+    ''' If writing into the Weather Undergound is enabled, write an observation
+    '''
     
+    if not WUND_SUBMIT_ENABLED:
+        return
+    
+    if (not int(datetime.datetime.now(datetime.UTC).strftime('%M')) % WUND_UPDATE_INTERVAL):
+        # Skip this iteration
+        return
+    
+    # Otherwise, build the query string
+    params = build_wund_proto_params(pd, fieldset)
+    headers = {
+        }
+    
+    params["ID"] = WUND_SITE_ID
+    params["PASSWORD"] = WUND_SITE_KEY
+    params["action"] = "updateraw"
+    
+    try:
+        r = requests.get(WUND_URL, params=params, headers=headers)
+        print("Wund says {}".format(r.status_code))
+    except:
+        print("Warn: failed to submit to Weather Underground")    
     
 
 def write_lp(pt):
