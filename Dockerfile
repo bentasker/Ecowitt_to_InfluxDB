@@ -28,6 +28,7 @@ ENV MET_OFFICE_SITE_PIN ""
 ENV MET_OFFICE_SOFTWARE_IDENT "github.com/bentasker/Ecowitt_to_InfluxDB"
 ENV MET_OFFICE_UPDATE_INTERVAL "5"
 ENV MET_OFFICE_URL "https://wow.metoffice.gov.uk/automaticreading"
+ENV PYTHONUNBUFFERED 1
 
 
 RUN pip install flask influxdb_client requests
