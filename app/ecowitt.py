@@ -236,7 +236,7 @@ def write_windy_data(pd, fieldset):
     if not WINDY_SUBMIT_ENABLED:
         return
     
-    if (not int(datetime.datetime.now(datetime.UTC).strftime('%M')) % WINDY_UPDATE_INTERVAL):
+    if (int(datetime.datetime.now(datetime.UTC).strftime('%M')) % WINDY_UPDATE_INTERVAL):
         # Skip this iteration
         return
     
@@ -261,7 +261,7 @@ def write_wow_data(pd, fieldset):
         return
     
     
-    if (not int(datetime.datetime.now(datetime.UTC).strftime('%M')) % MET_OFFICE_UPDATE_INTERVAL):
+    if (int(datetime.datetime.now(datetime.UTC).strftime('%M')) % MET_OFFICE_UPDATE_INTERVAL):
         # Skip this iteration
         return
     
@@ -281,7 +281,7 @@ def write_wund_data(pd, fieldset):
     if not WUND_SUBMIT_ENABLED:
         return
     
-    if (not int(datetime.datetime.now(datetime.UTC).strftime('%M')) % WUND_UPDATE_INTERVAL):
+    if (int(datetime.datetime.now(datetime.UTC).strftime('%M')) % WUND_UPDATE_INTERVAL):
         # Skip this iteration
         return
     
