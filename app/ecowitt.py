@@ -8,12 +8,12 @@
 # Released under BSD-3-Clause License, see LICENSE in the root of the project repo
 #
 
+import datetime
 import influxdb_client
 import os
 import requests
 import sys
 
-from datetime import datetime
 from flask import Flask, request
 from influxdb_client.client.write_api import SYNCHRONOUS
 
@@ -201,7 +201,7 @@ def build_wow_params(pd, fieldset):
     if "dateutc" in pd:
         params['dateutc'] = pd['dateutc']
     else:
-        params['dateutc'] = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')
+        params['dateutc'] = datetime.datetime.now(datetime.UTC).strftime('%Y-%m-%d %H:%M:%S')
 
     if "baromrelin" in pd:
         params['baromin'] = pd['baromrelin']
@@ -221,7 +221,7 @@ def write_windy_data(pd, fieldset):
     if not WINDY_SUBMIT_ENABLED:
         return
     
-    if (not int(datetime.utcnow().strftime('%M')) % WINDY_UPDATE_INTERVAL):
+    if (not int(datetime.datetime.now(datetime.UTC).strftime('%M')) % WINDY_UPDATE_INTERVAL):
         # Skip this iteration
         return
     
@@ -245,7 +245,7 @@ def write_wow_data(pd, fieldset):
         return
     
     
-    if (not int(datetime.utcnow().strftime('%M')) % MET_OFFICE_UPDATE_INTERVAL):
+    if (not int(datetime.datetime.now(datetime.UTC).strftime('%M')) % MET_OFFICE_UPDATE_INTERVAL):
         # Skip this iteration
         return
     
