@@ -132,11 +132,11 @@ def receiveEcoWitt():
             key = key[:-2] + 'mm'
 
         if SPEED_KPH and key.endswith('mph'):
-            speed = val * 1.60934
+            val = val * 1.609344
             key = key[:-3] + 'kph'
 
         if SPEED_KPH and key == "maxdailygust":
-            speed = val * 1.60934
+            val = val * 1.609344
             key += "kph"
             
 
