@@ -121,9 +121,23 @@ def receiveEcoWitt():
             val = convertFtoC(val)
             key = key[:-1] + 'c'
 
+        # Soil (WN34, tf_ch1..8) and CO2 sensor (WH45, tf_co2) temperatures
+        # are also Fahrenheit, but their names carry no unit, so keep them
+        if TEMP_C and key.startswith("tf_") and "batt" not in key:
+            val = convertFtoC(val)
+
+        # Piezo rain gauge (WS90) totals and rate are in inches. srain_piezo
+        # is a raining yes/no flag rather than an amount
+        if RAIN_MM and key.endswith("rain_piezo") and key != "srain_piezo":
+            val = val * 25.4
+
+        # Vapour pressure deficit is sent in inHg; store it in kPa
+        if PRESSURE_HPA and key == "vpd":
+            val = val * 3.38639
+
         if PRESSURE_HPA and key.startswith("barom") and key.endswith("in"):
             # Convert inches to hPa
-            val = val * 33.6585
+            val = val * 33.8639
             key = key[:-2] + 'hpa'
 
         if RAIN_MM and (key.endswith("rainin") or key == "rainratein"):
@@ -132,11 +146,11 @@ def receiveEcoWitt():
             key = key[:-2] + 'mm'
 
         if SPEED_KPH and key.endswith('mph'):
-            speed = val * 1.60934
+            val = val * 1.609344
             key = key[:-3] + 'kph'
 
         if SPEED_KPH and key == "maxdailygust":
-            speed = val * 1.60934
+            val = val * 1.609344
             key += "kph"
             
 
