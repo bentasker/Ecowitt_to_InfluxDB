@@ -123,7 +123,7 @@ def receiveEcoWitt():
 
         if PRESSURE_HPA and key.startswith("barom") and key.endswith("in"):
             # Convert inches to hPa
-            val = val * 33.6585
+            val = val * 33.8639
             key = key[:-2] + 'hpa'
 
         if RAIN_MM and (key.endswith("rainin") or key == "rainratein"):
